@@ -1,21 +1,38 @@
 import "server-only";
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
-import { SESSION_COOKIE } from "./config";
+import { COMPANY_SESSION_COOKIE, PLATFORM_SESSION_COOKIE } from "./config";
 
-export async function readSessionToken(): Promise<string | null> {
+/** Platform and company sessions live in separate cookies and never mix. */
+export type SessionKind = "platform" | "company";
+
+export function cookieNameFor(kind: SessionKind): string {
+  switch (kind) {
+    case "platform":
+      return PLATFORM_SESSION_COOKIE;
+    case "company":
+      return COMPANY_SESSION_COOKIE;
+    default: {
+      const unreachable: never = kind;
+      return unreachable;
+    }
+  }
+}
+
+export async function readSessionToken(kind: SessionKind = "platform"): Promise<string | null> {
   const store = await cookies();
-  return store.get(SESSION_COOKIE)?.value ?? null;
+  return store.get(cookieNameFor(kind))?.value ?? null;
 }
 
 export function writeSessionCookie(
   response: NextResponse,
   token: string,
   expiresAt: string,
+  kind: SessionKind = "platform",
 ) {
   const expires = new Date(expiresAt);
   const valid = !Number.isNaN(expires.getTime());
-  response.cookies.set(SESSION_COOKIE, token, {
+  response.cookies.set(cookieNameFor(kind), token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
@@ -25,8 +42,8 @@ export function writeSessionCookie(
   });
 }
 
-export function clearSessionCookie(response: NextResponse) {
-  response.cookies.set(SESSION_COOKIE, "", {
+export function clearSessionCookie(response: NextResponse, kind: SessionKind = "platform") {
+  response.cookies.set(cookieNameFor(kind), "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",

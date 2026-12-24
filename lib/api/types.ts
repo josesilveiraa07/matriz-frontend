@@ -34,3 +34,11 @@ export interface AcceptedInvitation {
   email: string;
   role: string;
 }
+
+export interface CurrentUser {
+  uuid: string;
+  name: string;
+  email: string;
+  role: string;
+  company_uuid: string;
+}

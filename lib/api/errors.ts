@@ -23,11 +23,15 @@ export class ApiError extends Error {
   get isUnauthenticated() {
     return this.status === 401;
   }
+
+  get isForbidden() {
+    return this.status === 403;
+  }
 }
 
 const CODE_MESSAGES: Record<string, string> = {
   UNAUTHENTICATED: "Sua sessão expirou. Entre novamente.",
-  FORBIDDEN: "Você não tem permissão para isso.",
+  FORBIDDEN: "Você não tem permissão para realizar esta ação. Fale com o administrador da sua empresa.",
   NOT_FOUND: "Não encontramos o que você procura.",
   TOO_MANY_REQUESTS: "Muitas tentativas. Aguarde um instante e tente de novo.",
   VALIDATION_FAILED: "Alguns campos precisam de ajustes.",

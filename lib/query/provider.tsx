@@ -11,13 +11,18 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { useState, type ReactNode } from "react";
 import { Toaster } from "sonner";
 import { ApiError } from "@/lib/api/errors";
+import { COMPANY_LOGIN_PATH, PLATFORM_LOGIN_PATH } from "@/lib/auth/constants";
+import { loginUrlFor } from "@/lib/auth/redirect";
 
 function handleUnauthenticated(error: unknown, client: QueryClient) {
   if (error instanceof ApiError && error.status === 401 && !isServer) {
+    const { pathname, search } = window.location;
+    // Login screens call the API too (wrong credentials are not an expired session).
+    if (pathname === PLATFORM_LOGIN_PATH || pathname === COMPANY_LOGIN_PATH) return;
     client.clear();
-    // Cookie was already cleared by the BFF; a hard navigation resets all state.
-    if (window.location.pathname !== "/login") // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- hard reload intentionally resets all client state
-    window.location.href = "/login";
+    // Cookie was already cleared by the BFF; a hard navigation resets all state and
+    // carries the current page in `next` so the company login can return to it.
+    window.location.href = loginUrlFor(pathname, search);
   }
 }
 

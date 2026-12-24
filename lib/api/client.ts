@@ -1,7 +1,7 @@
 import { ApiError, type ApiErrorBody } from "./errors";
 
 interface RequestOptions {
-  method?: "GET" | "POST" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
 }

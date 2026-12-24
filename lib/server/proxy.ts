@@ -1,7 +1,7 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import { apiBaseUrl } from "./config";
-import { clearSessionCookie, readSessionToken } from "./session";
+import { clearSessionCookie, readSessionToken, type SessionKind } from "./session";
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -54,15 +54,16 @@ function relay(res: Response, text: string) {
 export async function forward(
   request: NextRequest,
   upstreamPath: string,
-  options: { authenticated: boolean },
+  options: { authenticated: boolean; session?: SessionKind },
 ): Promise<NextResponse> {
   if (!isSameOrigin(request)) {
     return errorResponse(403, "FORBIDDEN", "Origem não permitida.");
   }
 
+  const session = options.session ?? "platform";
   let token: string | null = null;
   if (options.authenticated) {
-    token = await readSessionToken();
+    token = await readSessionToken(session);
     if (!token) return errorResponse(401, "UNAUTHENTICATED", "Sessão ausente.");
   }
 
@@ -74,7 +75,7 @@ export async function forward(
       token,
     });
     const response = relay(res, await res.text());
-    if (res.status === 401 && options.authenticated) clearSessionCookie(response);
+    if (res.status === 401 && options.authenticated) clearSessionCookie(response, session);
     return response;
   } catch {
     return errorResponse(502, "UPSTREAM_UNAVAILABLE", "API indisponível.");
