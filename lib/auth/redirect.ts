@@ -5,7 +5,7 @@ import {
 } from "./constants";
 
 /** Area prefixes that belong to the company (tenant) session. */
-const COMPANY_PREFIXES = ["/painel", "/orcamentos", "/usuarios", "/configuracoes", "/lancamentos"];
+const COMPANY_PREFIXES = ["/painel", "/orcamentos", "/usuarios", "/configuracoes", "/lancamentos", "/minha-conta"];
 
 export function isCompanyPath(pathname: string): boolean {
   return COMPANY_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

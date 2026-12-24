@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError, messageForError } from "@/lib/api/errors";
 import type { CompanyUser } from "@/lib/api/types";
+import { isCompanyPath } from "@/lib/auth/redirect";
 import { menuForRole } from "@/lib/auth/roles";
 import { ASSIGNABLE_ROLES, describeUserFailure, replaceUser } from "@/features/users/logic";
 
@@ -32,6 +33,9 @@ describe("gestão de usuários", () => {
   it("mensagens em português para os códigos novos", () => {
     expect(messageForError(new ApiError(409, { code: "EMAIL_ALREADY_IN_USE" }))).toContain("já está em uso");
     expect(messageForError(new ApiError(422, { code: "LAST_ADMINISTRATOR" }))).toContain("ao menos um Administrador da empresa ativo");
+  });
+  it("minha conta é rota da empresa", () => {
+    expect(isCompanyPath("/minha-conta")).toBe(true);
   });
   it("menu Usuários disponível só para admin", () => {
     expect(menuForRole("admin").find((m) => m.key === "usuarios")?.available).toBe(true);

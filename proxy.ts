@@ -41,5 +41,6 @@ export const config = {
     "/usuarios/:path*",
     "/configuracoes/:path*",
     "/lancamentos/:path*",
+    "/minha-conta/:path*",
   ],
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Calculator, Factory, LayoutDashboard, LogOut, Settings, Users } from "lucide-react";
+import { Calculator, Factory, LayoutDashboard, LogOut, Settings, UserCog, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/logo";
@@ -15,6 +15,8 @@ const ICONS: Record<MenuEntry["key"], typeof Users> = {
   configuracoes: Settings,
   lancamentos: Factory,
 };
+
+const ACCOUNT_PATH = "/minha-conta";
 
 const itemBase = "flex items-center gap-2.5 rounded-xl border-2 px-3.5 py-2.5 text-sm font-semibold transition-all";
 
@@ -74,6 +76,17 @@ export function CompanySidebar() {
             <p>{roleLabel(user.role)}</p>
           </div>
         ) : null}
+        <Link
+          href={ACCOUNT_PATH}
+          aria-current={pathname === ACCOUNT_PATH ? "page" : undefined}
+          className={clsx(
+            "flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold",
+            pathname === ACCOUNT_PATH ? "bg-ink text-tag" : "text-ink-soft hover:bg-tag hover:text-ink",
+          )}
+        >
+          <UserCog size={18} />
+          <span className="hidden sm:inline">Minha conta</span>
+        </Link>
         <button
           onClick={() => logout.mutate()}
           disabled={logout.isPending}

@@ -2,10 +2,10 @@ import type { NextRequest } from "next/server";
 import { errorResponse, forward } from "@/lib/server/proxy";
 
 // Allowlist of company endpoints the front may call (token comes from the httpOnly cookie).
-// FER-40: add the password entries here.
 const UUID = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 const ALLOWED: Array<{ method: string; pattern: RegExp }> = [
   { method: "GET", pattern: /^me$/ },
+  { method: "PUT", pattern: /^me\/password$/ },
   { method: "GET", pattern: /^users$/ },
   { method: "POST", pattern: /^users\/invitations$/ },
   { method: "PUT", pattern: new RegExp(`^users/${UUID}/role$`) },
