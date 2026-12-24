@@ -11,25 +11,27 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { useState, type ReactNode } from "react";
 import { Toaster } from "sonner";
 import { ApiError } from "@/lib/api/errors";
-import { COMPANY_LOGIN_PATH, PLATFORM_LOGIN_PATH } from "@/lib/auth/constants";
-import { loginUrlFor } from "@/lib/auth/redirect";
+import { qk } from "./keys";
+import { shouldRefreshMe, unauthenticatedRedirect } from "./session-errors";
 
-function handleUnauthenticated(error: unknown, client: QueryClient) {
-  if (error instanceof ApiError && error.status === 401 && !isServer) {
-    const { pathname, search } = window.location;
-    // Login screens call the API too (wrong credentials are not an expired session).
-    if (pathname === PLATFORM_LOGIN_PATH || pathname === COMPANY_LOGIN_PATH) return;
+function handleSessionError(error: unknown, client: QueryClient, queryKey?: readonly unknown[]) {
+  if (isServer) return;
+  const { pathname, search } = window.location;
+  const loginUrl = unauthenticatedRedirect(error, { pathname, search });
+  if (loginUrl) {
     client.clear();
     // Cookie was already cleared by the BFF; a hard navigation resets all state and
     // carries the current page in `next` so the company login can return to it.
-    window.location.href = loginUrlFor(pathname, search);
+    window.location.href = loginUrl;
+    return;
   }
+  if (shouldRefreshMe(error, pathname, queryKey)) void client.invalidateQueries({ queryKey: qk.me });
 }
 
 function makeQueryClient() {
   const client: QueryClient = new QueryClient({
-    queryCache: new QueryCache({ onError: (e) => handleUnauthenticated(e, client) }),
-    mutationCache: new MutationCache({ onError: (e) => handleUnauthenticated(e, client) }),
+    queryCache: new QueryCache({ onError: (e, query) => handleSessionError(e, client, query.queryKey) }),
+    mutationCache: new MutationCache({ onError: (e) => handleSessionError(e, client) }),
     defaultOptions: {
       queries: {
         staleTime: 60_000,

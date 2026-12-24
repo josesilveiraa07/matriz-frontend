@@ -17,6 +17,12 @@ export function isSameOrigin(request: NextRequest): boolean {
   }
 }
 
+export const INVALID_ORIGIN_MESSAGE = "Origem da requisição não permitida.";
+
+export function invalidOriginResponse() {
+  return errorResponse(403, "INVALID_ORIGIN", INVALID_ORIGIN_MESSAGE);
+}
+
 export function errorResponse(status: number, code: string, message: string) {
   return NextResponse.json(
     { error: { code, message, details: {}, request_id: null } },
@@ -57,7 +63,7 @@ export async function forward(
   options: { authenticated: boolean; session?: SessionKind },
 ): Promise<NextResponse> {
   if (!isSameOrigin(request)) {
-    return errorResponse(403, "FORBIDDEN", "Origem não permitida.");
+    return invalidOriginResponse();
   }
 
   const session = options.session ?? "platform";

@@ -32,6 +32,12 @@ export function safeInternalPath(candidate: unknown, fallback: string = COMPANY_
   return candidate;
 }
 
+/** Post-login target for the company login: only company pages, otherwise the company home. */
+export function safeCompanyNext(candidate: unknown): string {
+  const path = safeInternalPath(candidate);
+  return isCompanyPath(path.split(/[?#]/)[0] ?? "") ? path : COMPANY_HOME_PATH;
+}
+
 /** Where to send someone whose session is missing/expired, given where they were. */
 export function loginUrlFor(pathname: string, search = ""): string {
   if (!isCompanyPath(pathname)) return PLATFORM_LOGIN_PATH;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { changePasswordSchema, describePasswordFailure, EMPTY_PASSWORD_VALUES } from "@/features/account/logic";
-import { ApiError } from "@/lib/api/errors";
+import { changePasswordSchema, describePasswordFailure, EMPTY_PASSWORD_VALUES, MAX_PASSWORD_BYTES } from "@/features/account/logic";
+import { ApiError, messageForError } from "@/lib/api/errors";
 
 const valid = { current_password: "antiga", new_password: "novasenha10", confirm: "novasenha10" };
 
@@ -34,5 +34,24 @@ describe("troca da própria senha", () => {
   it("falha de rede vira mensagem geral", () => {
     const out = describePasswordFailure(new ApiError(0, { code: "NETWORK" }), "Sem conexão");
     expect(out).toEqual({ fields: {}, message: "Sem conexão" });
+  });
+  it("códigos desconhecidos em new_password usam mensagem genérica, sem afirmar o mínimo", () => {
+    const err = new ApiError(422, { code: "VALIDATION_FAILED", details: { new_password: ["REQUIRED"] } });
+    const out = describePasswordFailure(err, "geral");
+    expect(out.fields.new_password).toBe("A nova senha não é válida.");
+    expect(out.fields.new_password).not.toContain("10");
+  });
+  it("limita a nova senha a 72 bytes (não caracteres)", async () => {
+    const ok = "a".repeat(MAX_PASSWORD_BYTES);
+    await expect(changePasswordSchema.isValid({ ...valid, new_password: ok, confirm: ok })).resolves.toBe(true);
+    const tooLong = "a".repeat(MAX_PASSWORD_BYTES + 1);
+    await expect(changePasswordSchema.isValid({ ...valid, new_password: tooLong, confirm: tooLong })).resolves.toBe(false);
+    const accents = "é".repeat(40); // 40 caracteres, 80 bytes
+    await expect(changePasswordSchema.isValid({ ...valid, new_password: accents, confirm: accents })).resolves.toBe(false);
+  });
+  it("WEAK_PASSWORD (422) tem mensagem em português", () => {
+    const msg = messageForError(new ApiError(422, { code: "WEAK_PASSWORD", message: "The password does not meet" }));
+    expect(msg).toContain("senha");
+    expect(msg).toContain("72");
   });
 });

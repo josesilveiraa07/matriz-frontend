@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isCompanyPath, loginUrlFor, safeInternalPath } from "@/lib/auth/redirect";
+import { isCompanyPath, loginUrlFor, safeCompanyNext, safeInternalPath } from "@/lib/auth/redirect";
 
 describe("safeInternalPath", () => {
   it("accepts internal paths with query", () => {
@@ -40,5 +40,19 @@ describe("loginUrlFor", () => {
     expect(isCompanyPath("/painel")).toBe(true);
     expect(isCompanyPath("/usuarios/abc")).toBe(true);
     expect(isCompanyPath("/painelx")).toBe(false);
+  });
+});
+
+describe("safeCompanyNext", () => {
+  it("aceita só páginas da empresa", () => {
+    expect(safeCompanyNext("/usuarios?p=2")).toBe("/usuarios?p=2");
+    expect(safeCompanyNext("/minha-conta")).toBe("/minha-conta");
+  });
+  it("páginas da plataforma ou desconhecidas caem em /painel", () => {
+    expect(safeCompanyNext("/empresas")).toBe("/painel");
+    expect(safeCompanyNext("/")).toBe("/painel");
+    expect(safeCompanyNext("/painelx")).toBe("/painel");
+    expect(safeCompanyNext("//evil.com")).toBe("/painel");
+    expect(safeCompanyNext(undefined)).toBe("/painel");
   });
 });

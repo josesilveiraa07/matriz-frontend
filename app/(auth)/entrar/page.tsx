@@ -4,14 +4,14 @@ import { BenchIllustration } from "@/components/ui/bench-illustration";
 import { Logo } from "@/components/ui/logo";
 import { TagCard } from "@/components/ui/tag-card";
 import { CompanyLoginForm } from "@/features/company-auth/company-login-form";
-import { safeInternalPath } from "@/lib/auth/redirect";
+import { safeCompanyNext } from "@/lib/auth/redirect";
 
 export const metadata: Metadata = { title: "Entrar | Matriz" };
 
 // searchParams is runtime data: read it inside <Suspense> (Cache Components).
 async function LoginCard({ searchParams }: Pick<PageProps<"/entrar">, "searchParams">) {
   const { next } = await searchParams;
-  const target = safeInternalPath(Array.isArray(next) ? next[0] : next);
+  const target = safeCompanyNext(Array.isArray(next) ? next[0] : next);
   return <CompanyLoginForm next={target} />;
 }
 

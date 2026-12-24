@@ -3,18 +3,18 @@
 import { UserPlus, Users } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { RequireRole } from "@/components/shell/require-role";
+import { NoPermission, RequireRole } from "@/components/shell/require-role";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { LoadingBench } from "@/components/ui/spinner";
 import { TagCard } from "@/components/ui/tag-card";
 import { useCurrentUser } from "@/features/company-auth/hooks";
-import { messageForError } from "@/lib/api/errors";
+import { ApiError, messageForError } from "@/lib/api/errors";
 import type { CompanyUser } from "@/lib/api/types";
-import { roleLabel, type Role } from "@/lib/auth/roles";
+import { roleLabel } from "@/lib/auth/roles";
 import { useChangeUserRole, useCompanyUsers, useDeactivateUser, useReactivateUser } from "./hooks";
 import { InviteUserForm } from "./invite-user-form";
-import { ASSIGNABLE_ROLES } from "./logic";
+import { ASSIGNABLE_ROLES, deactivationWarning, isAssignable } from "./logic";
 
 export function UsersView() {
   return (
@@ -70,6 +70,8 @@ function UsersContent() {
 
       {isPending ? (
         <LoadingBench />
+      ) : isError && error instanceof ApiError && error.isForbidden ? (
+        <NoPermission />
       ) : isError ? (
         <TagCard className="p-8 text-center">
           <p className="mb-3 font-semibold">{messageForError(error)}</p>
@@ -109,8 +111,10 @@ function UsersContent() {
         {confirming && (
           <div className="flex flex-col gap-4">
             <p>
-              <strong>{confirming.name}</strong> perde o acesso ao sistema imediatamente. O histórico é mantido e você pode reativar o usuário depois.
+              <strong>{confirming.name}</strong>
+              {confirming.uuid === me?.uuid ? " (você)" : ""}
             </p>
+            <p role={confirming.uuid === me?.uuid ? "alert" : undefined}>{deactivationWarning(confirming, me?.uuid)}</p>
             <div className="flex justify-end gap-3">
               <Button variant="ghost" onClick={() => setConfirming(null)}>Cancelar</Button>
               <Button variant="danger" loading={deactivate.isPending} onClick={() => doDeactivate(confirming)}>Desativar</Button>
@@ -132,7 +136,7 @@ interface RowProps {
 }
 
 function UserRow({ user, isSelf, busy, onChangeRole, onDeactivate, onReactivate }: RowProps) {
-  const roles: readonly string[] = ASSIGNABLE_ROLES.includes(user.role as Role) ? ASSIGNABLE_ROLES : [...ASSIGNABLE_ROLES, user.role];
+  const roles: readonly string[] = isAssignable(user.role) ? ASSIGNABLE_ROLES : [...ASSIGNABLE_ROLES, user.role];
   return (
     <li className={`flex flex-wrap items-center justify-between gap-3 py-3 ${user.active ? "" : "opacity-70"}`}>
       <div>
@@ -154,7 +158,7 @@ function UserRow({ user, isSelf, busy, onChangeRole, onDeactivate, onReactivate 
           className="rounded-xl border-2 border-line bg-white/70 px-3 py-1.5 text-sm disabled:opacity-60"
         >
           {roles.map((r) => (
-            <option key={r} value={r} disabled={!ASSIGNABLE_ROLES.includes(r as Role)}>
+            <option key={r} value={r} disabled={!isAssignable(r)}>
               {roleLabel(r)}
             </option>
           ))}

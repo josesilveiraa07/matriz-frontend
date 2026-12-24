@@ -32,6 +32,8 @@ export class ApiError extends Error {
 const CODE_MESSAGES: Record<string, string> = {
   UNAUTHENTICATED: "Sua sessão expirou. Entre novamente.",
   FORBIDDEN: "Você não tem permissão para realizar esta ação. Fale com o administrador da sua empresa.",
+  INVALID_ORIGIN: "Não foi possível validar a origem da requisição. Recarregue a página e tente novamente.",
+  WEAK_PASSWORD: "A senha não atende aos requisitos mínimos. Use entre 10 e 72 caracteres.",
   NOT_FOUND: "Não encontramos o que você procura.",
   TOO_MANY_REQUESTS: "Muitas tentativas. Aguarde um instante e tente de novo.",
   VALIDATION_FAILED: "Alguns campos precisam de ajustes.",

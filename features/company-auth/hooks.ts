@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api/client";
 import type { CurrentUser } from "@/lib/api/types";
 import { COMPANY_LOGIN_PATH } from "@/lib/auth/constants";
-import { canAccess, menuForRole, type MenuEntry, type Role } from "@/lib/auth/roles";
+import { menuForRole, type MenuEntry } from "@/lib/auth/roles";
 import { qk } from "@/lib/query/keys";
 
 export function useCompanyLogin() {
@@ -40,9 +40,4 @@ export function useCurrentUser() {
 export function useMenu(): { menu: MenuEntry[]; role: string | null } {
   const { data } = useCurrentUser();
   return { menu: data ? menuForRole(data.role) : [], role: data?.role ?? null };
-}
-
-export function useCan(allowed: readonly Role[]): boolean {
-  const { data } = useCurrentUser();
-  return data ? canAccess(data.role, allowed) : false;
 }

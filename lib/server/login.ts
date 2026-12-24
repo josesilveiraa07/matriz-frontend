@@ -1,6 +1,6 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
-import { errorResponse, isSameOrigin, upstream } from "./proxy";
+import { errorResponse, invalidOriginResponse, isSameOrigin, upstream } from "./proxy";
 import { writeSessionCookie, type SessionKind } from "./session";
 
 interface TokenPayload {
@@ -13,7 +13,7 @@ export async function loginAndSetCookie(
   upstreamPath: string,
   kind: SessionKind,
 ): Promise<NextResponse> {
-  if (!isSameOrigin(request)) return errorResponse(403, "FORBIDDEN", "Origem não permitida.");
+  if (!isSameOrigin(request)) return invalidOriginResponse();
 
   let res: Response;
   try {

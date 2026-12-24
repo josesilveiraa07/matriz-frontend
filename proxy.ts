@@ -24,9 +24,13 @@ export function proxy(request: NextRequest) {
   }
 
   // Company area: needs the company session; platform area: the platform session.
-  const allowed = isCompanyPath(pathname) ? hasCompany : hasPlatform;
+  const company = isCompanyPath(pathname);
+  const allowed = company ? hasCompany : hasPlatform;
   if (!allowed) return NextResponse.redirect(new URL(loginUrlFor(pathname, search), request.url));
-  return NextResponse.next();
+  const response = NextResponse.next();
+  // Protected company pages must never be restored from the back/forward cache or HTTP caches after logout.
+  if (company) response.headers.set("Cache-Control", "no-store");
+  return response;
 }
 
 export const config = {

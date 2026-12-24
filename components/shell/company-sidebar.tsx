@@ -37,7 +37,7 @@ export function CompanySidebar() {
           className={clsx(itemBase, homeActive ? "border-ink bg-ink text-tag shadow-[0_3px_0_#1c2428]" : "border-transparent text-ink-soft hover:border-line hover:bg-tag")}
         >
           <LayoutDashboard size={18} />
-          <span className="hidden sm:inline">Início</span>
+          <span className="sr-only sm:not-sr-only">Início</span>
         </Link>
         {menu.map((entry) => {
           const Icon = ICONS[entry.key];
@@ -50,7 +50,7 @@ export function CompanySidebar() {
                 className={clsx(itemBase, "cursor-not-allowed border-transparent text-ink-soft/50")}
               >
                 <Icon size={18} />
-                <span className="hidden sm:inline">{entry.label}</span>
+                <span className="sr-only sm:not-sr-only">{entry.label}</span>
                 <span className="ml-auto hidden text-[10px] font-bold uppercase tracking-wider md:inline">Em breve</span>
               </span>
             );
@@ -64,7 +64,7 @@ export function CompanySidebar() {
               className={clsx(itemBase, active ? "border-ink bg-ink text-tag shadow-[0_3px_0_#1c2428]" : "border-transparent text-ink-soft hover:border-line hover:bg-tag")}
             >
               <Icon size={18} />
-              <span className="hidden sm:inline">{entry.label}</span>
+              <span className="sr-only sm:not-sr-only">{entry.label}</span>
             </Link>
           );
         })}
@@ -85,7 +85,7 @@ export function CompanySidebar() {
           )}
         >
           <UserCog size={18} />
-          <span className="hidden sm:inline">Minha conta</span>
+          <span className="sr-only sm:not-sr-only">Minha conta</span>
         </Link>
         <button
           onClick={() => logout.mutate()}
@@ -93,7 +93,7 @@ export function CompanySidebar() {
           className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-ink-soft hover:bg-clay/15 hover:text-clay-deep"
         >
           <LogOut size={18} />
-          <span className="hidden sm:inline">Sair</span>
+          <span className="sr-only sm:not-sr-only">Sair</span>
         </button>
       </div>
     </aside>
