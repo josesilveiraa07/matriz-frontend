@@ -23,17 +23,26 @@ export class ApiError extends Error {
   get isUnauthenticated() {
     return this.status === 401;
   }
+
+  get isForbidden() {
+    return this.status === 403;
+  }
 }
 
 const CODE_MESSAGES: Record<string, string> = {
   UNAUTHENTICATED: "Sua sessão expirou. Entre novamente.",
-  FORBIDDEN: "Você não tem permissão para isso.",
+  FORBIDDEN: "Você não tem permissão para realizar esta ação. Fale com o administrador da sua empresa.",
+  INVALID_ORIGIN: "Não foi possível validar a origem da requisição. Recarregue a página e tente novamente.",
+  WEAK_PASSWORD: "A senha não atende aos requisitos mínimos. Use entre 10 e 72 caracteres.",
   NOT_FOUND: "Não encontramos o que você procura.",
   TOO_MANY_REQUESTS: "Muitas tentativas. Aguarde um instante e tente de novo.",
   VALIDATION_FAILED: "Alguns campos precisam de ajustes.",
   UPSTREAM_UNAVAILABLE: "A API está fora do ar no momento.",
   INTERNAL_ERROR: "Algo deu errado do nosso lado. Tente novamente.",
   INVALID_CREDENTIALS: "E-mail ou senha incorretos.",
+  USER_DEACTIVATED: "Este e-mail pertence a um usuário desativado. Reative o usuário em vez de convidar de novo.",
+  EMAIL_ALREADY_IN_USE: "Este e-mail já está em uso.",
+  LAST_ADMINISTRATOR: "A empresa precisa de ao menos um Administrador da empresa ativo. Promova outro usuário antes de continuar.",
 };
 
 const FIELD_CODE_MESSAGES: Record<string, string> = {

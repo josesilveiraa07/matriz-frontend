@@ -1,6 +1,6 @@
 import "server-only";
 
-export const SESSION_COOKIE = "matriz_session";
+export { COMPANY_SESSION_COOKIE, PLATFORM_SESSION_COOKIE } from "@/lib/auth/constants";
 
 export function apiBaseUrl(): string {
   const url = process.env.MATRIZ_API_URL;

@@ -35,7 +35,7 @@ export function Sidebar() {
               )}
             >
               <Icon size={18} />
-              <span className="hidden sm:inline">{label}</span>
+              <span className="sr-only sm:not-sr-only">{label}</span>
             </Link>
           );
         })}
@@ -46,7 +46,7 @@ export function Sidebar() {
         className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-ink-soft hover:bg-clay/15 hover:text-clay-deep md:mt-auto"
       >
         <LogOut size={18} />
-        <span className="hidden sm:inline">Sair</span>
+        <span className="sr-only sm:not-sr-only">Sair</span>
       </button>
     </aside>
   );
