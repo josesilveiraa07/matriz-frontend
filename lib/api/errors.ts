@@ -38,6 +38,9 @@ const CODE_MESSAGES: Record<string, string> = {
   UPSTREAM_UNAVAILABLE: "A API está fora do ar no momento.",
   INTERNAL_ERROR: "Algo deu errado do nosso lado. Tente novamente.",
   INVALID_CREDENTIALS: "E-mail ou senha incorretos.",
+  USER_DEACTIVATED: "Este e-mail pertence a um usuário desativado. Reative o usuário em vez de convidar de novo.",
+  EMAIL_ALREADY_IN_USE: "Este e-mail já está em uso.",
+  LAST_ADMINISTRATOR: "A empresa precisa de ao menos um Administrador da empresa ativo. Promova outro usuário antes de continuar.",
 };
 
 const FIELD_CODE_MESSAGES: Record<string, string> = {

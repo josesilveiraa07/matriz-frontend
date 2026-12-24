@@ -43,3 +43,8 @@ export function passwordStrength(password: string): 0 | 1 | 2 | 3 | 4 {
   if (/[^A-Za-z0-9]/.test(password) || password.length >= 14) score++;
   return score as 0 | 1 | 2 | 3 | 4;
 }
+
+export const userInviteSchema = Yup.object({
+  email: email.required("Informe o e-mail."),
+  role: Yup.string().oneOf(["admin", "estimator"], "Escolha um perfil.").required("Escolha um perfil."),
+});

@@ -42,3 +42,19 @@ export interface CurrentUser {
   role: string;
   company_uuid: string;
 }
+
+export interface CompanyUser {
+  uuid: string;
+  name: string;
+  email: string;
+  role: string;
+  active: boolean;
+}
+
+export interface UserInvitation {
+  uuid: string;
+  email: string;
+  role: string;
+  status: InvitationStatus;
+  expires_at: string;
+}

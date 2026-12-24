@@ -4,6 +4,7 @@ export const qk = {
     all: ["companies"] as const,
     list: () => ["companies", "list"] as const,
   },
+  users: ["company", "users"] as const,
   sentInvitations: ["invitations", "sent"] as const,
   invitation: (token: string) => ["invitation", token] as const,
 };
