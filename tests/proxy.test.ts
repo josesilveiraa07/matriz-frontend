@@ -27,6 +27,16 @@ describe("proxy", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
+  it("sem sessão da empresa, /precos-materiais leva ao /entrar e volta depois", () => {
+    const res = proxy(req("/precos-materiais"));
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toContain("/entrar?next=%2Fprecos-materiais");
+  });
+  it("com sessão da empresa, /precos-materiais recebe Cache-Control: no-store", () => {
+    const res = proxy(req("/precos-materiais", "matriz_company_session=t"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
   it("a sessão da plataforma não abre a área da empresa", () => {
     expect(proxy(req("/painel", "matriz_session=t")).status).toBe(307);
   });

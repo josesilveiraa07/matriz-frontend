@@ -32,6 +32,7 @@ describe("loginUrlFor", () => {
   it("sends company pages to /entrar keeping the page", () => {
     expect(loginUrlFor("/usuarios", "?p=1")).toBe("/entrar?next=%2Fusuarios%3Fp%3D1");
     expect(loginUrlFor("/orcamentos")).toBe("/entrar?next=%2Forcamentos");
+    expect(loginUrlFor("/precos-materiais")).toBe("/entrar?next=%2Fprecos-materiais");
   });
   it("keeps platform pages on /login", () => {
     expect(loginUrlFor("/empresas")).toBe("/login");
@@ -41,6 +42,8 @@ describe("loginUrlFor", () => {
     expect(isCompanyPath("/painel")).toBe(true);
     expect(isCompanyPath("/usuarios/abc")).toBe(true);
     expect(isCompanyPath("/orcamentos")).toBe(true);
+    expect(isCompanyPath("/precos-materiais")).toBe(true);
+    expect(isCompanyPath("/materiais")).toBe(false);
     expect(isCompanyPath("/painelx")).toBe(false);
   });
 });

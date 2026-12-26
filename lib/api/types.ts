@@ -64,3 +64,12 @@ export interface WeightRequest {
   file_name: string;
   email: string;
 }
+
+/** An active Material with the Company's Preço do material; null price means "sem preço". */
+export interface CompanyMaterialPrice {
+  uuid: string;
+  key: string;
+  name: string;
+  /** Whole cents of real per kg: 1250 is R$ 12,50/kg. */
+  price_cents_per_kg: number | null;
+}
