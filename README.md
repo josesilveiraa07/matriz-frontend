@@ -47,4 +47,4 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 - Sessões separadas: cada área só aceita o próprio cookie (`proxy.ts`). O token nunca chega ao JS.
 - 401 → o cookie é apagado pelo BFF e o cliente vai para `/entrar?next=<página atual>`; após o login volta para `next` (apenas caminho interno, ver `lib/auth/redirect.ts`).
 - Usuário atual: `useCurrentUser()` (`features/company-auth/hooks.ts`, `GET /api/v1/me`). Menu por perfil: `lib/auth/roles.ts` (`MENU`, `available`). Guarda de UI: `<RequireRole roles={[...]}>`.
-- Novas chamadas da empresa: `apiFetch("/empresa/<rota-do-v1>")` e liberar a rota em `app/api/empresa/[...path]/route.ts`.
+- Novas chamadas JSON da empresa: `apiFetch("/empresa/<rota-do-v1>")` e liberar a rota em `app/api/empresa/[...path]/route.ts`. A Requisição de peso envia multipart e usa a rota BFF dedicada `app/api/empresa/weight-requests/route.ts`; o proxy JSON genérico não carrega arquivo.

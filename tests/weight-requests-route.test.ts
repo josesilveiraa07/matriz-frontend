@@ -86,4 +86,24 @@ describe("POST /api/empresa/weight-requests", () => {
     expect(res.status).toBe(422);
     expect((await res.json()).error.code).toBe("VALIDATION_FAILED");
   });
+
+  it("corpo que não é multipart responde 400 e não chama a API", async () => {
+    const res = await POST(
+      new NextRequest(`http://${HOST}/api/empresa/weight-requests`, {
+        method: "POST",
+        headers: { host: HOST, origin: `http://${HOST}`, "content-type": "application/json" },
+        body: JSON.stringify({ file: "peca.x_t" }),
+      }),
+    );
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe("INVALID_BODY");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("falha ao chamar a API responde 502", async () => {
+    fetchMock.mockRejectedValue(new Error("ECONNREFUSED"));
+    const res = await POST(makeMultipartRequest());
+    expect(res.status).toBe(502);
+    expect((await res.json()).error.code).toBe("UPSTREAM_UNAVAILABLE");
+  });
 });

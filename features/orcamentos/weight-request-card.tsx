@@ -13,22 +13,23 @@ import {
   messageForRejectedFile,
   messageForWeightRequestFailure,
   validateWeightRequestFile,
+  weightRequestFileHint,
 } from "./weight-request-file";
 
 export function WeightRequestCard() {
   const inputRef = useRef<HTMLInputElement>(null);
-  const send = useSendWeightRequest();
+  const sendWeightRequest = useSendWeightRequest();
   const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
   const [rejection, setRejection] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
 
-  const chooseFile = (next: File | undefined) => {
-    if (!next) return;
+  const chooseFile = (chosenFile: File | undefined) => {
+    if (!chosenFile) return;
     setConfirmationEmail(null);
     setFailure(null);
-    const result = validateWeightRequestFile(next);
+    const result = validateWeightRequestFile(chosenFile);
     if (!result.ok) {
       setFile(null);
       setRejection(messageForRejectedFile(result.reason));
@@ -36,7 +37,7 @@ export function WeightRequestCard() {
       return;
     }
     setRejection(null);
-    setFile(next);
+    setFile(chosenFile);
   };
 
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -57,7 +58,7 @@ export function WeightRequestCard() {
   const onSend = () => {
     if (!file) return;
     setFailure(null);
-    send.mutate(file, {
+    sendWeightRequest.mutate(file, {
       onSuccess: (result) => {
         setFile(null);
         setConfirmationEmail(result.email);
@@ -81,9 +82,7 @@ export function WeightRequestCard() {
           <SuccessAlert>Requisição enviada. O resultado chega em {confirmationEmail}.</SuccessAlert>
         ) : null}
         <FormAlert message={rejection ?? failure} />
-        <p className="text-sm text-muted">
-          Formatos aceitos: .x_t, .step e .stp. Tamanho máximo: 100 MB.
-        </p>
+        <p className="text-sm text-muted">{weightRequestFileHint()}</p>
         <input
           ref={inputRef}
           type="file"
@@ -123,7 +122,7 @@ export function WeightRequestCard() {
           </p>
         ) : null}
         <div className="flex justify-end">
-          <Button onClick={onSend} disabled={!file} loading={send.isPending}>
+          <Button onClick={onSend} disabled={!file} loading={sendWeightRequest.isPending}>
             Enviar arquivo
           </Button>
         </div>
