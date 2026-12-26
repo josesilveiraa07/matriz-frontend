@@ -2,69 +2,48 @@
 
 import { Form, Formik } from "formik";
 import { CheckCircle2, MailX } from "lucide-react";
-import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
-import { LoadingBench } from "@/components/ui/spinner";
-import { TagCard } from "@/components/ui/tag-card";
+import { Card } from "@/components/ui/card";
+import { Loading } from "@/components/ui/spinner";
 import { fieldErrors, messageForError } from "@/lib/api/errors";
 import { acceptInvitationSchema, passwordStrength } from "@/lib/api/schemas";
 import { useAcceptInvitation, useInvitationPreview } from "./hooks";
 
 const strengthLabels = ["Muito fraca", "Fraca", "Ok", "Boa", "Forte"];
 
-function Confetti() {
-  const bits = ["⚙", "🔩", "🔧", "⚙", "🔩", "🛠", "⚙", "🔩"];
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
-      {bits.map((b, i) => (
-        <motion.span
-          key={i}
-          className="absolute text-xl"
-          initial={{ y: 0, x: 0, opacity: 1, rotate: 0 }}
-          animate={{ y: 120 + (i % 3) * 30, x: (i - 3.5) * 30, opacity: 0, rotate: 360 }}
-          transition={{ duration: 1.4, ease: "easeOut" }}
-        >
-          {b}
-        </motion.span>
-      ))}
-    </div>
-  );
-}
-
 export function AcceptInvitation({ token }: { token: string }) {
   const preview = useInvitationPreview(token);
   const accept = useAcceptInvitation(token);
 
-  if (preview.isPending) return <LoadingBench label="Conferindo o convite..." />;
+  if (preview.isPending) return <Loading label="Conferindo o convite..." />;
 
   if (preview.isError) {
     return (
-      <TagCard className="flex flex-col items-center gap-3 p-8 text-center">
-        <MailX size={40} className="text-clay-deep" />
-        <h1 className="text-2xl font-bold">Convite indisponível</h1>
-        <p className="text-sm text-ink-soft">Ele pode ter expirado, sido revogado ou já utilizado. {messageForError(preview.error)}</p>
-      </TagCard>
+      <Card className="flex flex-col items-center gap-3 p-8 text-center">
+        <MailX size={32} aria-hidden className="text-danger" />
+        <h1 className="text-xl font-semibold">Convite indisponível</h1>
+        <p className="text-sm text-muted">Ele pode ter expirado, sido revogado ou já utilizado. {messageForError(preview.error)}</p>
+      </Card>
     );
   }
 
   if (accept.isSuccess) {
     return (
-      <TagCard className="relative flex flex-col items-center gap-3 overflow-hidden p-8 text-center">
-        <Confetti />
-        <CheckCircle2 size={44} className="text-sage-deep" />
-        <h1 className="text-3xl font-extrabold">Bem-vindo à oficina, {accept.data.name.split(" ")[0]}!</h1>
-        <p className="text-sm text-ink-soft">Sua conta de administrador de {preview.data.company_name} está pronta. O painel da empresa chega em breve.</p>
-      </TagCard>
+      <Card className="flex flex-col items-center gap-3 p-8 text-center">
+        <CheckCircle2 size={36} aria-hidden className="text-success" />
+        <h1 className="text-xl font-semibold">Conta criada, {accept.data.name.split(" ")[0]}</h1>
+        <p className="text-sm text-muted">Sua conta de administrador de {preview.data.company_name} está pronta. O painel da empresa chega em breve.</p>
+      </Card>
     );
   }
 
   return (
-    <TagCard className="p-8">
-      <p className="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-sage-deep">Convite</p>
-      <h1 className="mb-1 text-3xl font-extrabold">{preview.data.company_name}</h1>
-      <p className="mb-6 text-sm text-ink-soft">
+    <Card className="p-6 sm:p-8">
+      <p className="mb-1 text-[13px] text-muted">Convite para administrar</p>
+      <h1 className="mb-1 text-2xl font-semibold">{preview.data.company_name}</h1>
+      <p className="mb-6 text-sm text-muted">
         Crie seu acesso como <span className="font-mono">{preview.data.email}</span>.
       </p>
       <Formik
@@ -90,17 +69,17 @@ export function AcceptInvitation({ token }: { token: string }) {
               <div aria-live="polite" className="-mt-2">
                 <div className="flex gap-1">
                   {[1, 2, 3, 4].map((n) => (
-                    <span key={n} className={`h-1.5 flex-1 rounded-full transition-colors ${score >= n ? (score < 3 ? "bg-amber" : "bg-sage") : "bg-line"}`} />
+                    <span key={n} className={`h-1.5 flex-1 rounded-full transition-colors ${score >= n ? (score < 3 ? "bg-warning" : "bg-success") : "bg-line"}`} />
                   ))}
                 </div>
-                {values.password && <p className="mt-1 text-xs text-ink-soft">{strengthLabels[score]}</p>}
+                {values.password && <p className="mt-1 text-xs text-muted">{strengthLabels[score]}</p>}
               </div>
               <Field name="confirm" type="password" label="Confirmar senha" autoComplete="new-password" />
-              <Button type="submit" loading={isSubmitting} className="mt-2 w-full">Aceitar convite</Button>
+              <Button type="submit" loading={isSubmitting} size="lg" className="mt-2 w-full">Aceitar convite</Button>
             </Form>
           );
         }}
       </Formik>
-    </TagCard>
+    </Card>
   );
 }

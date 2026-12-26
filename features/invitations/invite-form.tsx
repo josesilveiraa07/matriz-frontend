@@ -42,13 +42,13 @@ export function InviteForm({ company, onDone }: { company: Company; onDone: () =
     >
       {({ status, isSubmitting }) => (
         <Form noValidate className="flex flex-col gap-4">
-          <p className="text-sm text-ink-soft">
+          <p className="text-sm text-muted">
             Quem receber o convite vira administrador de <strong className="text-ink">{company.name}</strong>.
           </p>
           <FormAlert message={status} />
           <Field name="email" type="email" label="E-mail do novo admin" autoComplete="off" />
           <div className="mt-2 flex justify-end gap-3">
-            <Button variant="ghost" onClick={onDone}>Cancelar</Button>
+            <Button variant="secondary" onClick={onDone}>Cancelar</Button>
             <Button type="submit" loading={isSubmitting}>Enviar convite</Button>
           </div>
         </Form>

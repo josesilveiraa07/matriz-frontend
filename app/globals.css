@@ -1,152 +1,85 @@
 @import "tailwindcss";
 
-:root {
-  --bench: #efe8dc;
-  --bench-deep: #e4dac8;
-  --tag: #f8f4ec;
-  --ink: #2f3a40;
-  --ink-soft: #5d6a70;
-  --steel: #b9c0c2;
-  --sage: #7fa08a;
-  --sage-deep: #5d8269;
-  --amber: #d9a25f;
-  --amber-deep: #b97f3a;
-  --clay: #c9806b;
-  --clay-deep: #a5604d;
-  --line: #d3c8b4;
+/*
+ * Matriz design system: tokens. See DESIGN.md for how to use them.
+ * Cool neutrals, one accent, thin lines. Status colours only for status.
+ */
+@theme {
+  --color-canvas: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-subtle: #eceff3;
+  --color-line: #dde2e8;
+  --color-line-strong: #c3cbd5;
+
+  --color-ink: #16202c;
+  --color-muted: #55616f;
+
+  --color-accent: #175a87;
+  --color-accent-strong: #11466a;
+  --color-accent-soft: #e6f0f7;
+
+  --color-success: #1b6845;
+  --color-success-soft: #e5f3ec;
+  --color-danger: #a53129;
+  --color-danger-strong: #86261f;
+  --color-danger-soft: #fbecea;
+  --color-warning: #805309;
+  --color-warning-soft: #fcf1da;
+
+  /* dark surfaces: sidebar and the drawing panel of the sign-in screens */
+  --color-night: #121b26;
+  --color-night-soft: #1e2a38;
+  --color-night-line: #2c3a4b;
+  --color-night-muted: #a3b1c2;
+  --color-night-accent: #7ab8e3;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --shadow-card: 0 1px 2px rgb(22 32 44 / 0.05);
+  --shadow-overlay: 0 24px 48px -12px rgb(22 32 44 / 0.25);
 }
 
 @theme inline {
-  --color-bench: var(--bench);
-  --color-bench-deep: var(--bench-deep);
-  --color-tag: var(--tag);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-steel: var(--steel);
-  --color-sage: var(--sage);
-  --color-sage-deep: var(--sage-deep);
-  --color-amber: var(--amber);
-  --color-amber-deep: var(--amber-deep);
-  --color-clay: var(--clay);
-  --color-clay-deep: var(--clay-deep);
-  --color-line: var(--line);
-  --font-display: var(--font-display);
-  --font-sans: var(--font-body);
-  --font-mono: var(--font-code);
+  --font-sans: var(--font-plex-sans), sans-serif;
+  --font-mono: var(--font-plex-mono), monospace;
 }
 
-html {
-  background: var(--bench);
-}
-
-body {
-  color: var(--ink);
-  font-family: var(--font-body), sans-serif;
-  background-color: var(--bench);
-  /* pegboard holes */
-  background-image: radial-gradient(
-    circle at center,
-    rgba(47, 58, 64, 0.13) 0 2.2px,
-    transparent 2.8px
-  );
-  background-size: 28px 28px;
-  background-position: 14px 14px;
-  min-height: 100vh;
-}
-
-/* paper grain */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.35;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-#__next,
-body > * {
-  position: relative;
-  z-index: 1;
-}
-
-h1,
-h2,
-h3,
-.font-display {
-  font-family: var(--font-display), sans-serif;
-  letter-spacing: -0.01em;
-}
-
-:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-/* metal tag card */
-.tag-card {
-  position: relative;
-  background: var(--tag);
-  border: 1.5px solid var(--line);
-  border-radius: 18px;
-  box-shadow:
-    0 1px 0 #fff inset,
-    0 2px 0 var(--line),
-    0 10px 24px -14px rgba(47, 58, 64, 0.35);
-}
-
-.screw {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, var(--steel) 60%, #8f989b);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
-}
-.screw::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  top: 50%;
-  height: 1.5px;
-  background: #6f787b;
-  transform: translateY(-50%) rotate(35deg);
-}
-
-.dashed-outline {
-  border: 2px dashed var(--steel);
-  border-radius: 14px;
-}
-
-@keyframes sway {
-  0%,
-  100% {
-    transform: rotate(-4deg);
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
   }
-  50% {
-    transform: rotate(4deg);
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.012em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
   }
 }
-.sway {
-  transform-origin: top center;
-  animation: sway 4s ease-in-out infinite;
+
+/* One quiet entrance for a page; nothing else moves on its own. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
-@keyframes wrench {
-  0%,
-  100% {
-    transform: rotate(-18deg);
-  }
-  50% {
-    transform: rotate(18deg);
-  }
-}
-.wrench-loader {
-  animation: wrench 0.9s ease-in-out infinite;
+@utility animate-rise {
+  animation: rise 0.28s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

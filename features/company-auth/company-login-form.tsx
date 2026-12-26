@@ -32,7 +32,7 @@ export function CompanyLoginForm({ next }: { next: string }) {
           <FormAlert message={status} />
           <Field name="email" type="email" label="E-mail" autoComplete="username" />
           <Field name="password" type="password" label="Senha" autoComplete="current-password" />
-          <Button type="submit" loading={isSubmitting} className="mt-2 w-full">
+          <Button type="submit" size="lg" loading={isSubmitting} className="mt-2 w-full">
             Entrar
           </Button>
         </Form>

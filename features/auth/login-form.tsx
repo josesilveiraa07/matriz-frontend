@@ -34,8 +34,8 @@ export function LoginForm() {
           <FormAlert message={status} />
           <Field name="email" type="email" label="E-mail" autoComplete="username" placeholder="admin@matriz.com" />
           <Field name="password" type="password" label="Senha" autoComplete="current-password" />
-          <Button type="submit" loading={isSubmitting} className="mt-2 w-full">
-            Abrir a oficina
+          <Button type="submit" size="lg" loading={isSubmitting} className="mt-2 w-full">
+            Entrar
           </Button>
         </Form>
       )}

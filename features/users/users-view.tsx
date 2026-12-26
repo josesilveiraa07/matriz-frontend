@@ -6,8 +6,12 @@ import { toast } from "sonner";
 import { NoPermission, RequireRole } from "@/components/shell/require-role";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
-import { LoadingBench } from "@/components/ui/spinner";
-import { TagCard } from "@/components/ui/tag-card";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { controlClasses } from "@/components/ui/control";
+import { PageHeader } from "@/components/ui/page-header";
+import { Loading } from "@/components/ui/spinner";
+import { EmptyState, ErrorState } from "@/components/ui/states";
 import { useCurrentUser } from "@/features/company-auth/hooks";
 import { ApiError, messageForError } from "@/lib/api/errors";
 import type { CompanyUser } from "@/lib/api/types";
@@ -59,33 +63,30 @@ function UsersContent() {
     );
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-sage-deep">Equipe</p>
-          <h1 className="text-4xl font-extrabold md:text-5xl">Usuários</h1>
-        </div>
-        <Button onClick={() => setInviting(true)}><UserPlus size={18} /> Convidar usuário</Button>
-      </header>
+    <div className="animate-rise flex flex-col gap-6">
+      <PageHeader
+        title="Usuários"
+        description="Quem tem acesso à empresa e com qual perfil."
+        action={
+          <Button onClick={() => setInviting(true)}>
+            <UserPlus size={16} aria-hidden /> Convidar usuário
+          </Button>
+        }
+      />
 
       {isPending ? (
-        <LoadingBench />
+        <Loading />
       ) : isError && error instanceof ApiError && error.isForbidden ? (
         <NoPermission />
       ) : isError ? (
-        <TagCard className="p-8 text-center">
-          <p className="mb-3 font-semibold">{messageForError(error)}</p>
-          <Button variant="ghost" onClick={() => refetch()} loading={isFetching}>Tentar de novo</Button>
-        </TagCard>
+        <ErrorState message={messageForError(error)} onRetry={() => refetch()} retrying={isFetching} />
       ) : data.length === 0 ? (
-        <div className="dashed-outline flex flex-col items-center gap-3 bg-tag/50 py-16 text-ink-soft">
-          <Users size={40} className="text-amber-deep" />
-          <p className="font-display text-xl font-semibold text-ink">Nenhum usuário por aqui</p>
-          <p className="text-sm">Convide alguém da equipe para começar.</p>
-        </div>
+        <Card>
+          <EmptyState Icon={Users} title="Nenhum usuário" description="Convide alguém da equipe para começar." />
+        </Card>
       ) : (
-        <TagCard className="p-4 md:p-7">
-          <ul className="divide-y divide-dashed divide-steel">
+        <Card>
+          <ul className="divide-y divide-line">
             {data.map((u) => (
               <UserRow
                 key={u.uuid}
@@ -101,7 +102,7 @@ function UsersContent() {
               />
             ))}
           </ul>
-        </TagCard>
+        </Card>
       )}
 
       <Modal open={inviting} onClose={() => setInviting(false)} title="Convidar usuário">
@@ -109,14 +110,14 @@ function UsersContent() {
       </Modal>
       <Modal open={confirming !== null} onClose={() => setConfirming(null)} title="Desativar usuário">
         {confirming && (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 text-sm">
             <p>
               <strong>{confirming.name}</strong>
               {confirming.uuid === me?.uuid ? " (você)" : ""}
             </p>
             <p role={confirming.uuid === me?.uuid ? "alert" : undefined}>{deactivationWarning(confirming, me?.uuid)}</p>
             <div className="flex justify-end gap-3">
-              <Button variant="ghost" onClick={() => setConfirming(null)}>Cancelar</Button>
+              <Button variant="secondary" onClick={() => setConfirming(null)}>Cancelar</Button>
               <Button variant="danger" loading={deactivate.isPending} onClick={() => doDeactivate(confirming)}>Desativar</Button>
             </div>
           </div>
@@ -138,24 +139,24 @@ interface RowProps {
 function UserRow({ user, isSelf, busy, onChangeRole, onDeactivate, onReactivate }: RowProps) {
   const roles: readonly string[] = isAssignable(user.role) ? ASSIGNABLE_ROLES : [...ASSIGNABLE_ROLES, user.role];
   return (
-    <li className={`flex flex-wrap items-center justify-between gap-3 py-3 ${user.active ? "" : "opacity-70"}`}>
-      <div>
-        <p className="font-semibold">
+    <li className="flex flex-col gap-3 px-5 py-3.5 text-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className={`min-w-0 ${user.active ? "" : "text-muted"}`}>
+        <p className="font-medium">
           {user.name}
-          {isSelf && <span className="ml-2 text-xs text-ink-soft">(você)</span>}
+          {isSelf && <span className="ml-2 text-xs font-normal text-muted">(você)</span>}
         </p>
-        <p className="text-sm text-ink-soft">{user.email}</p>
+        <p className="break-words text-[13px] text-muted">{user.email}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${user.active ? "bg-sage/25 text-sage-deep" : "bg-clay/20 text-clay-deep"}`}>
-          {user.active ? "Ativo" : "Desativado"}
+        <span className="w-28">
+          <Badge tone={user.active ? "success" : "neutral"}>{user.active ? "Ativo" : "Desativado"}</Badge>
         </span>
         <select
           aria-label={`Perfil de ${user.name}`}
           value={user.role}
           disabled={busy || !user.active}
           onChange={(e) => onChangeRole(e.target.value)}
-          className="rounded-xl border-2 border-line bg-white/70 px-3 py-1.5 text-sm disabled:opacity-60"
+          className={controlClasses(false, "h-8! w-full! sm:w-56! text-[13px]!")}
         >
           {roles.map((r) => (
             <option key={r} value={r} disabled={!isAssignable(r)}>
@@ -163,11 +164,13 @@ function UserRow({ user, isSelf, busy, onChangeRole, onDeactivate, onReactivate 
             </option>
           ))}
         </select>
-        {user.active ? (
-          <Button variant="danger" className="px-3 py-1.5" disabled={busy} onClick={onDeactivate}>Desativar</Button>
-        ) : (
-          <Button variant="ghost" className="px-3 py-1.5" loading={busy} onClick={onReactivate}>Reativar</Button>
-        )}
+        <span className="flex w-24 sm:justify-end">
+          {user.active ? (
+            <Button variant="danger-ghost" size="sm" disabled={busy} onClick={onDeactivate}>Desativar</Button>
+          ) : (
+            <Button variant="secondary" size="sm" loading={busy} onClick={onReactivate}>Reativar</Button>
+          )}
+        </span>
       </div>
     </li>
   );

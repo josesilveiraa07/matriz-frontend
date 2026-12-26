@@ -1,29 +1,24 @@
 "use client";
 
-import { LoadingBench } from "@/components/ui/spinner";
-import { TagCard } from "@/components/ui/tag-card";
+import { PageHeader } from "@/components/ui/page-header";
+import { Loading } from "@/components/ui/spinner";
+import { ErrorState } from "@/components/ui/states";
 import { messageForError } from "@/lib/api/errors";
 import { roleLabel } from "@/lib/auth/roles";
 import { useCurrentUser } from "./hooks";
 
 export function CompanyHome() {
-  const { data, isPending, isError, error, refetch } = useCurrentUser();
+  const { data, isPending, isError, error, refetch, isFetching } = useCurrentUser();
 
-  if (isPending) return <LoadingBench />;
-  if (isError) {
-    return (
-      <TagCard className="p-8 text-center">
-        <p className="mb-3 font-semibold">{messageForError(error)}</p>
-        <button onClick={() => refetch()} className="underline">Tentar de novo</button>
-      </TagCard>
-    );
-  }
+  if (isPending) return <Loading />;
+  if (isError) return <ErrorState message={messageForError(error)} onRetry={() => refetch()} retrying={isFetching} />;
 
   return (
-    <header>
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-sage-deep">{roleLabel(data.role)}</p>
-      <h1 className="text-4xl font-extrabold md:text-5xl">Olá, {data.name}.</h1>
-      <p className="mt-3 text-ink-soft">As próximas áreas da sua oficina aparecerão no menu ao lado conforme forem liberadas.</p>
-    </header>
+    <div className="animate-rise flex flex-col gap-2">
+      <PageHeader title={`Olá, ${data.name}`} description={roleLabel(data.role)} />
+      <p className="mt-4 max-w-prose rounded-lg border border-line bg-surface p-5 text-sm text-muted shadow-card">
+        As próximas áreas aparecerão no menu ao lado conforme forem liberadas.
+      </p>
+    </div>
   );
 }

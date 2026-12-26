@@ -1,25 +1,17 @@
-"use client";
+import clsx from "clsx";
 
-import { motion } from "motion/react";
-import { Settings } from "lucide-react";
-
-export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
-  const big = size === "lg";
+/** A die seen from above: plate, locating holes and bore. */
+export function Logo({ inverse = false }: { inverse?: boolean }) {
   return (
-    <motion.div className="flex items-center gap-2.5" whileHover="spin">
-      <motion.span
-        variants={{ spin: { rotate: 180 } }}
-        transition={{ type: "spring", stiffness: 120, damping: 12 }}
-        className="grid place-items-center rounded-xl bg-ink p-2 text-amber"
-      >
-        <Settings size={big ? 28 : 22} />
-      </motion.span>
-      <span className={`font-display font-extrabold leading-none ${big ? "text-3xl" : "text-xl"}`}>
-        Matriz
-        <span className="block text-[0.55em] font-semibold uppercase tracking-[0.22em] text-ink-soft">
-          ferramentaria
-        </span>
-      </span>
-    </motion.div>
+    <span className={clsx("inline-flex items-center gap-2.5", inverse ? "text-white" : "text-ink")}>
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden>
+        <rect width="28" height="28" rx="6" className={inverse ? "fill-night-accent" : "fill-accent"} />
+        <g className={inverse ? "stroke-night" : "stroke-white"} fill="none" strokeWidth="1.5">
+          <circle cx="14" cy="14" r="5.5" />
+          <path d="M14 5v5M14 18v5M5 14h5M18 14h5" />
+        </g>
+      </svg>
+      <span className="text-lg font-semibold tracking-tight">Matriz</span>
+    </span>
   );
 }

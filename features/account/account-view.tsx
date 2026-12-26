@@ -5,7 +5,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { FormAlert } from "@/components/ui/form-alert";
+import { Card, CardHeader } from "@/components/ui/card";
+import { FormAlert, SuccessAlert } from "@/components/ui/form-alert";
+import { PageHeader } from "@/components/ui/page-header";
 import { useCurrentUser } from "@/features/company-auth/hooks";
 import { messageForError } from "@/lib/api/errors";
 import { roleLabel } from "@/lib/auth/roles";
@@ -19,23 +21,16 @@ export function AccountView() {
   const [done, setDone] = useState(false);
 
   return (
-    <div className="flex max-w-xl flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-bold">Minha conta</h1>
-        {user ? (
-          <p className="text-sm text-ink-soft">
-            {user.name} · {user.email} · {roleLabel(user.role)}
-          </p>
-        ) : null}
-      </header>
+    <div className="animate-rise flex max-w-xl flex-col gap-6">
+      <PageHeader
+        title="Minha conta"
+        description={user ? `${user.name} · ${user.email} · ${roleLabel(user.role)}` : undefined}
+      />
 
-      <section className="flex flex-col gap-4 rounded-2xl border-2 border-dashed border-steel p-5">
-        <h2 className="text-lg font-semibold">Trocar senha</h2>
-        {done ? (
-          <p role="status" className="rounded-xl border-2 border-sage-deep/40 bg-sage/10 p-3 text-sm">
-            Senha alterada. Você continua conectado neste dispositivo; as outras sessões foram encerradas.
-          </p>
-        ) : null}
+      <Card>
+        <CardHeader title="Trocar senha" />
+        <div className="flex flex-col gap-4 p-5">
+        {done ? <SuccessAlert>Senha alterada. Você continua conectado neste dispositivo; as outras sessões foram encerradas.</SuccessAlert> : null}
         <Formik
           initialValues={EMPTY_PASSWORD_VALUES}
           validationSchema={changePasswordSchema}
@@ -66,14 +61,15 @@ export function AccountView() {
                 hint={`Mínimo de ${MIN_PASSWORD_LENGTH} caracteres.`}
               />
               <Field name="confirm" type="password" label="Confirmar nova senha" autoComplete="new-password" />
-              <p className="text-xs text-ink-soft">Ao trocar a senha, os outros dispositivos conectados serão desconectados.</p>
+              <p className="text-xs text-muted">Ao trocar a senha, os outros dispositivos conectados serão desconectados.</p>
               <div className="flex justify-end">
                 <Button type="submit" loading={isSubmitting} disabled={isSubmitting}>Trocar senha</Button>
               </div>
             </Form>
           )}
         </Formik>
-      </section>
+        </div>
+      </Card>
     </div>
   );
 }

@@ -34,7 +34,7 @@ export function CompanyForm({ onDone }: { onDone: () => void }) {
               expiresAt: null,
             });
           }
-          toast.success(`${created.name} entrou na oficina!`);
+          toast.success(`${created.name} foi cadastrada.`);
           onDone();
         } catch (error) {
           setErrors(fieldErrors(error));
@@ -45,11 +45,11 @@ export function CompanyForm({ onDone }: { onDone: () => void }) {
       {({ status, isSubmitting }) => (
         <Form noValidate className="flex flex-col gap-4">
           <FormAlert message={status} />
-          <Field name="name" label="Nome da empresa" placeholder="Ferramentaria Silva LTDA" autoComplete="organization" />
+          <Field name="name" label="Nome da empresa" placeholder="Razão social" autoComplete="organization" />
           <Field name="cnpj" label="CNPJ" mono inputMode="numeric" placeholder="00.000.000/0000-00" format={maskCnpj} />
           <Field name="admin_email" type="email" label="E-mail do admin (opcional)" hint="Se informado, já enviamos o convite." />
           <div className="mt-2 flex justify-end gap-3">
-            <Button variant="ghost" onClick={onDone}>Cancelar</Button>
+            <Button variant="secondary" onClick={onDone}>Cancelar</Button>
             <Button type="submit" loading={isSubmitting}>Cadastrar empresa</Button>
           </div>
         </Form>
