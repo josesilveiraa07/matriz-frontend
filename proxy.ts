@@ -43,6 +43,7 @@ export const config = {
     "/entrar",
     "/painel/:path*",
     "/orcamentos/:path*",
+    "/precos-materiais/:path*",
     "/usuarios/:path*",
     "/configuracoes/:path*",
     "/lancamentos/:path*",
