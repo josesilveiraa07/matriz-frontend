@@ -13,6 +13,13 @@ describe("menu por perfil", () => {
   it("produção: só lançamentos", () => {
     expect(keys("production")).toEqual(["lancamentos"]);
   });
+  it("orçamentos disponível para administrador e orçamentista", () => {
+    expect(menuForRole("admin").find((m) => m.key === "orcamentos")?.available).toBe(true);
+    expect(menuForRole("estimator").find((m) => m.key === "orcamentos")?.available).toBe(true);
+  });
+  it("produção não vê orçamentos", () => {
+    expect(menuForRole("production").some((m) => m.key === "orcamentos")).toBe(false);
+  });
   it("perfil desconhecido não vê nada", () => {
     expect(keys("root")).toEqual([]);
     expect(canAccess("root", ["admin"])).toBe(false);
