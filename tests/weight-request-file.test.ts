@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { validateWeightRequestFile } from "@/features/orcamentos/weight-request-file";
+import {
+  ACCEPTED_EXTENSIONS,
+  MAX_FILE_BYTES,
+  messageForRejectedFile,
+  validateWeightRequestFile,
+  weightRequestFileHint,
+} from "@/features/orcamentos/weight-request-file";
 
 const MAX_BYTES = 100 * 1024 * 1024;
 
@@ -35,5 +41,19 @@ describe("validateWeightRequestFile", () => {
       ok: false,
       reason: "too_large",
     });
+  });
+});
+
+describe("textos de formato e tamanho", () => {
+  it("o texto de ajuda cita as extensões e o limite das constantes", () => {
+    const hint = weightRequestFileHint();
+    for (const ext of ACCEPTED_EXTENSIONS) expect(hint).toContain(ext);
+    expect(hint).toContain(`${MAX_FILE_BYTES / (1024 * 1024)} MB`);
+  });
+
+  it("as mensagens de recusa citam as extensões e o limite das constantes", () => {
+    const extension = messageForRejectedFile("extension");
+    for (const ext of ACCEPTED_EXTENSIONS) expect(extension).toContain(ext);
+    expect(messageForRejectedFile("too_large")).toContain(`${MAX_FILE_BYTES / (1024 * 1024)} MB`);
   });
 });

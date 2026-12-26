@@ -87,3 +87,44 @@ export async function forward(
     return errorResponse(502, "UPSTREAM_UNAVAILABLE", "API indisponível.");
   }
 }
+
+/** Forwards a multipart upload. The JSON catch-all cannot carry a file. */
+export async function forwardMultipart(
+  request: NextRequest,
+  upstreamPath: string,
+  options: { authenticated: boolean; session?: SessionKind },
+): Promise<NextResponse> {
+  if (!isSameOrigin(request)) {
+    return invalidOriginResponse();
+  }
+
+  const session = options.session ?? "platform";
+  let token: string | null = null;
+  if (options.authenticated) {
+    token = await readSessionToken(session);
+    if (!token) return errorResponse(401, "UNAUTHENTICATED", "Sessão ausente.");
+  }
+
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return errorResponse(400, "INVALID_BODY", "Não foi possível ler o arquivo enviado.");
+  }
+
+  try {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(`${apiBaseUrl()}${upstreamPath}${request.nextUrl.search}`, {
+      method: request.method,
+      headers,
+      body: formData,
+      cache: "no-store",
+    });
+    const response = relay(res, await res.text());
+    if (res.status === 401 && options.authenticated) clearSessionCookie(response, session);
+    return response;
+  } catch {
+    return errorResponse(502, "UPSTREAM_UNAVAILABLE", "API indisponível.");
+  }
+}
