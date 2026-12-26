@@ -1,12 +1,13 @@
 "use client";
 
-import { Building2, LayoutDashboard } from "lucide-react";
+import { Building2, Layers, LayoutDashboard } from "lucide-react";
 import { useLogout } from "@/features/auth/hooks";
 import { NavShell, type NavItem } from "./nav-shell";
 
 const items: NavItem[] = [
   { href: "/", label: "Visão geral", Icon: LayoutDashboard },
   { href: "/empresas", label: "Empresas", Icon: Building2 },
+  { href: "/materiais", label: "Materiais", Icon: Layers },
 ];
 
 export function Sidebar() {

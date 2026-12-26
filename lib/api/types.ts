@@ -5,6 +5,14 @@ export interface Company {
   created_at: string;
 }
 
+export interface Material {
+  uuid: string;
+  key: string;
+  name: string;
+  density_kg_m3: number;
+  active: boolean;
+}
+
 export type InvitationStatus = string;
 
 export interface Invitation {

@@ -38,6 +38,7 @@ export const config = {
   matcher: [
     "/",
     "/empresas/:path*",
+    "/materiais/:path*",
     "/login",
     "/entrar",
     "/painel/:path*",
