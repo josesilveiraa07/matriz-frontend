@@ -58,3 +58,9 @@ export interface UserInvitation {
   status: InvitationStatus;
   expires_at: string;
 }
+
+export interface WeightRequest {
+  uuid: string;
+  file_name: string;
+  email: string;
+}

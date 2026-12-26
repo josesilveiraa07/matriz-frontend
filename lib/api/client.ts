@@ -7,6 +7,8 @@ interface RequestOptions {
 }
 
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const body = options.body;
+  const isFormData = body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
@@ -14,9 +16,9 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
       credentials: "same-origin",
       headers: {
         Accept: "application/json",
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(body && !isFormData ? { "Content-Type": "application/json" } : {}),
       },
-      body: options.body ? JSON.stringify(options.body) : undefined,
+      body: isFormData ? body : body ? JSON.stringify(body) : undefined,
       signal: options.signal,
     });
   } catch (cause) {
