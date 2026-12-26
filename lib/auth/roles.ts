@@ -26,7 +26,7 @@ export interface MenuEntry {
 // Single source of truth for "what each profile may see". Flip `available`
 // when the corresponding ticket ships (FER-39 usuários, etc.).
 export const MENU: readonly MenuEntry[] = [
-  { key: "orcamentos", href: "/orcamentos", label: "Orçamentos", roles: ["admin", "estimator"], available: false },
+  { key: "orcamentos", href: "/orcamentos", label: "Orçamentos", roles: ["admin", "estimator"], available: true },
   { key: "usuarios", href: "/usuarios", label: "Usuários", roles: ["admin"], available: true },
   { key: "configuracoes", href: "/configuracoes", label: "Configurações", roles: ["admin"], available: false },
   { key: "lancamentos", href: "/lancamentos", label: "Lançamentos", roles: ["production"], available: false },

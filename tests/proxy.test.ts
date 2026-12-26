@@ -17,6 +17,16 @@ describe("proxy", () => {
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toContain("/entrar?next=%2Fusuarios%3Fp%3D1");
   });
+  it("sem sessão, /orcamentos leva ao login e volta depois", () => {
+    const res = proxy(req("/orcamentos"));
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toContain("/entrar?next=%2Forcamentos");
+  });
+  it("com sessão da empresa, /orcamentos recebe Cache-Control: no-store", () => {
+    const res = proxy(req("/orcamentos", "matriz_company_session=t"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
   it("a sessão da plataforma não abre a área da empresa", () => {
     expect(proxy(req("/painel", "matriz_session=t")).status).toBe(307);
   });
