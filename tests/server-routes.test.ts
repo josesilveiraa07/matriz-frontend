@@ -61,6 +61,7 @@ describe("allow-list /api/empresa", () => {
     [POST, "POST", `users/${UUID}x/deactivation`],
     [GET, "GET", "platform/companies"],
     [GET, "GET", "logout"],
+    [POST, "POST", "weight-requests"],
   ])("responde 404 e não chama a API %#: %s %s", async (handler, method, path) => {
     const res = await call(handler, method, path);
     expect(res.status).toBe(404);

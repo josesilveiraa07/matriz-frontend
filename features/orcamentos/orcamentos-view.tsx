@@ -5,6 +5,7 @@ import { RequireRole } from "@/components/shell/require-role";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/states";
+import { WeightRequestCard } from "./weight-request-card";
 
 export function OrcamentosView() {
   return (
@@ -18,6 +19,7 @@ function OrcamentosContent() {
   return (
     <div className="animate-rise flex flex-col gap-6">
       <PageHeader title="Orçamentos" description="Orçamentos da empresa." />
+      <WeightRequestCard />
       <Card>
         <EmptyState
           Icon={Calculator}
