@@ -1,10 +1,8 @@
 import { ApiError, messageForError } from "@/lib/api/errors";
-import type { CompanyMaterialPrice } from "@/lib/api/types";
-import { canAccess, type Role } from "@/lib/auth/roles";
+import { PRICE_VIEW_ROLES, canAccess, type Role } from "@/lib/auth/roles";
 
 /** Who may define, alter and remove prices (ConfigureRates) and who may read them (ViewPrices). */
 export const PRICE_EDIT_ROLES: readonly Role[] = ["admin"];
-export const PRICE_VIEW_ROLES: readonly Role[] = ["admin", "estimator"];
 
 /** Highest Preço do material the API accepts, in cents per kg (R$ 999.999,99). Mirrors `SetMaterialPriceRequest` in the API. */
 export const MAX_PRICE_CENTS_PER_KG = 99_999_999;
@@ -14,13 +12,14 @@ export type PriceRejection = "empty" | "invalid" | "not_positive" | "too_many_de
 export type PriceParse = { ok: true; cents: number } | { ok: false; reason: PriceRejection };
 
 const WHOLE_REAIS = /^\d+$/;
-const WHOLE_REAIS_WITH_THOUSANDS = /^\d{1,3}(\.\d{3})+$/;
+const WHOLE_REAIS_WITH_THOUSANDS = /^[1-9]\d{0,2}(\.\d{3})+$/;
 const DOT_DECIMAL = /^\d+\.(\d{1,2})$/;
 
 /**
  * Reads what the user typed in R$/kg (pt-BR: "12,50", "1.234,56", "R$ 12,5") into whole cents.
  * A lone dot followed by 1 or 2 digits ("12.50") counts as a decimal separator; followed by 3
- * digits ("1.234") it is a thousands separator. Fractions of a cent are refused, never rounded.
+ * digits ("1.234") it is a thousands separator, and a thousands group never starts with 0 ("0.500" is
+ * refused, not read as R$ 500). Fractions of a cent are refused, never rounded.
  */
 export function parsePriceToCents(input: string): PriceParse {
   const text = input.trim().replace(/^R\$\s*/i, "");
@@ -30,9 +29,11 @@ export function parsePriceToCents(input: string): PriceParse {
   const split = splitReaisAndCents(text);
   if (split === null) return { ok: false, reason: "invalid" };
   if (split.decimals.length > 2) return { ok: false, reason: "too_many_decimals" };
-  if (split.reais.length > 9) return { ok: false, reason: "too_large" };
+  // Leading zeros do not count toward the cap: "0000000012,50" is R$ 12,50.
+  const reais = split.reais.replace(/^0+(?=\d)/, "");
+  if (reais.length > 9) return { ok: false, reason: "too_large" };
 
-  const cents = Number(split.reais) * 100 + Number(split.decimals.padEnd(2, "0"));
+  const cents = Number(reais) * 100 + Number(split.decimals.padEnd(2, "0"));
   if (cents === 0) return { ok: false, reason: "not_positive" };
   if (cents > MAX_PRICE_CENTS_PER_KG) return { ok: false, reason: "too_large" };
   return { ok: true, cents };
@@ -113,18 +114,10 @@ export function canViewPrices(role: string): boolean {
   return canAccess(role, PRICE_VIEW_ROLES);
 }
 
-export function replaceMaterialPrice(
-  list: readonly CompanyMaterialPrice[],
-  updated: CompanyMaterialPrice,
-): CompanyMaterialPrice[] {
-  return list.map((m) => (m.uuid === updated.uuid ? updated : m));
-}
-
 /** What to tell the user when saving or removing a price fails. */
 export function describePriceFailure(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.details.price_cents_per_kg) return "Informe um preço maior que zero, com no máximo 2 casas decimais.";
-    if (error.code === "MATERIAL_NOT_FOUND") return "Este material não existe mais ou foi desativado. Atualize a página.";
   }
   return messageForError(error);
 }

@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { config as proxyConfig, proxy } from "@/proxy";
 import { ApiError } from "@/lib/api/errors";
 import type { Material } from "@/lib/api/types";
+import { replaceByUuid } from "@/lib/collections";
 import { isCompanyPath, loginUrlFor } from "@/lib/auth/redirect";
 import {
   countByState,
@@ -13,7 +14,6 @@ import {
   materialEditSchema,
   materialFieldErrors,
   parseDensity,
-  replaceMaterial,
   sortMaterials,
   toCreatePayload,
   toEditPayload,
@@ -95,6 +95,11 @@ describe("formulário de Material", () => {
     });
     expect(toEditPayload({ name: " Latão ", density: "8500" })).toEqual({ name: "Latão", density_kg_m3: 8500 });
   });
+
+  it.each(["", "0", "abc", "-1", "1,234", "100.001"])("nunca monta um corpo com a densidade inválida %j", (density) => {
+    expect(() => toEditPayload({ name: "Latão", density })).toThrow("Invalid density");
+    expect(() => toCreatePayload({ name: "Latão", key: "brass", density })).toThrow("Invalid density");
+  });
 });
 
 describe("lista de Materiais", () => {
@@ -103,7 +108,7 @@ describe("lista de Materiais", () => {
   });
 
   it("substitui só o Material atualizado", () => {
-    const out = replaceMaterial([steel, brass], { ...brass, active: true });
+    const out = replaceByUuid([steel, brass], { ...brass, active: true });
     expect(out[0]).toBe(steel);
     expect(out[1]?.active).toBe(true);
   });

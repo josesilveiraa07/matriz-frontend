@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { missingPriceWarning } from "@/features/orcamentos/logic";
+import { missingPriceWarning, shouldLoadMaterialPrices } from "@/features/orcamentos/logic";
 import type { CompanyMaterialPrice } from "@/lib/api/types";
 
 const material = (key: string, cents: number | null): CompanyMaterialPrice => ({
@@ -43,5 +43,18 @@ describe("missingPriceWarning", () => {
   it("dá o link para a tela de preços só a quem configura preços (Administrador da empresa)", () => {
     expect(missingPriceWarning("admin", UNPRICED)?.linkToPrices).toBe(true);
     expect(missingPriceWarning("estimator", UNPRICED)?.linkToPrices).toBe(false);
+  });
+});
+
+describe("shouldLoadMaterialPrices", () => {
+  it("só pede os preços a quem os vê", () => {
+    expect(shouldLoadMaterialPrices("admin")).toBe(true);
+    expect(shouldLoadMaterialPrices("estimator")).toBe(true);
+  });
+
+  it("nunca pede os preços para Produção, perfil desconhecido ou usuário ainda não carregado", () => {
+    expect(shouldLoadMaterialPrices("production")).toBe(false);
+    expect(shouldLoadMaterialPrices("")).toBe(false);
+    expect(shouldLoadMaterialPrices(undefined)).toBe(false);
   });
 });

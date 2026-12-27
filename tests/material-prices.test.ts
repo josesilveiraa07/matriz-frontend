@@ -7,10 +7,10 @@ import {
   formatPricePerKg,
   messageForRejection,
   parsePriceToCents,
-  replaceMaterialPrice,
   validatePriceInput,
 } from "@/features/material-prices/logic";
 import { ApiError } from "@/lib/api/errors";
+import { replaceByUuid } from "@/lib/collections";
 import type { CompanyMaterialPrice } from "@/lib/api/types";
 import { menuForRole } from "@/lib/auth/roles";
 import { isCompanyPath } from "@/lib/auth/redirect";
@@ -28,6 +28,9 @@ describe("parsePriceToCents", () => {
     ["12.50", 1250],
     ["12.5", 1250],
     ["999.999,99", 99999999],
+    ["1.500", 150000],
+    ["007,50", 750],
+    ["0000000012,50", 1250],
   ])("aceita %j como %i centavos", (input, cents) => {
     expect(parsePriceToCents(input)).toEqual({ ok: true, cents });
   });
@@ -47,6 +50,10 @@ describe("parsePriceToCents", () => {
     ["12.34.5", "invalid"],
     ["1.00.000", "invalid"],
     ["1.000.000,00", "too_large"],
+    ["0.500", "invalid"],
+    ["01.500", "invalid"],
+    ["0.500,00", "invalid"],
+    ["12345678901", "too_large"],
   ])("recusa %j (%s)", (input, reason) => {
     expect(parsePriceToCents(input)).toEqual({ ok: false, reason });
   });
@@ -120,7 +127,7 @@ describe("estado da lista", () => {
   const bronze: CompanyMaterialPrice = { uuid: "m2", key: "bronze", name: "Bronze", price_cents_per_kg: null };
 
   it("substitui só o material atualizado", () => {
-    const out = replaceMaterialPrice([steel, bronze], { ...bronze, price_cents_per_kg: 3000 });
+    const out = replaceByUuid([steel, bronze], { ...bronze, price_cents_per_kg: 3000 });
     expect(out[0]).toBe(steel);
     expect(out[1]?.price_cents_per_kg).toBe(3000);
   });
@@ -134,7 +141,7 @@ describe("falhas da API", () => {
 
   it("material desativado ou inexistente pede para atualizar a lista", () => {
     expect(describePriceFailure(new ApiError(404, { code: "MATERIAL_NOT_FOUND" }))).toBe(
-      "Este material não existe mais ou foi desativado. Atualize a página.",
+      "Este material não existe mais ou foi desativado. Recarregue a lista.",
     );
   });
 

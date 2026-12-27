@@ -9,6 +9,11 @@ export interface MissingPriceWarning {
   linkToPrices: boolean;
 }
 
+/** Whether the company Materials may be requested at all: only a known profile that views prices (ViewPrices). */
+export function shouldLoadMaterialPrices(role: string | undefined): boolean {
+  return role !== undefined && canViewPrices(role);
+}
+
 /**
  * The warning shown before a Requisição is sent: the Prévia de custo de material will leave out
  * every Material without price. Null (no warning, no noise) for who cannot view prices, while the

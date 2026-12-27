@@ -42,7 +42,7 @@ const CODE_MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: "E-mail ou senha incorretos.",
   USER_DEACTIVATED: "Este e-mail pertence a um usuário desativado. Reative o usuário em vez de convidar de novo.",
   EMAIL_ALREADY_IN_USE: "Este e-mail já está em uso.",
-  MATERIAL_NOT_FOUND: "Este material não existe mais. Recarregue a lista.",
+  MATERIAL_NOT_FOUND: "Este material não existe mais ou foi desativado. Recarregue a lista.",
   LAST_ADMINISTRATOR: "A empresa precisa de ao menos um Administrador da empresa ativo. Promova outro usuário antes de continuar.",
 };
 
