@@ -7,6 +7,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { FormAlert, SuccessAlert } from "@/components/ui/form-alert";
 import { ApiError } from "@/lib/api/errors";
 import { useSendWeightRequest } from "./hooks";
+import { MissingPriceNotice } from "./missing-price-notice";
 import {
   FILE_INPUT_ACCEPT,
   formatFileSize,
@@ -81,6 +82,7 @@ export function WeightRequestCard() {
         {confirmationEmail ? (
           <SuccessAlert>Requisição enviada. O resultado chega em {confirmationEmail}.</SuccessAlert>
         ) : null}
+        <MissingPriceNotice />
         <FormAlert message={rejection ?? failure} />
         <p className="text-sm text-muted">{weightRequestFileHint()}</p>
         <input

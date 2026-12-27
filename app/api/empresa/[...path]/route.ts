@@ -11,6 +11,9 @@ const ALLOWED: Array<{ method: string; pattern: RegExp }> = [
   { method: "PUT", pattern: new RegExp(`^users/${UUID}/role$`) },
   { method: "POST", pattern: new RegExp(`^users/${UUID}/deactivation$`) },
   { method: "DELETE", pattern: new RegExp(`^users/${UUID}/deactivation$`) },
+  { method: "GET", pattern: /^materials$/ },
+  { method: "PUT", pattern: new RegExp(`^materials/${UUID}/price$`) },
+  { method: "DELETE", pattern: new RegExp(`^materials/${UUID}/price$`) },
 ];
 
 async function handle(request: NextRequest, ctx: RouteContext<"/api/empresa/[...path]">) {

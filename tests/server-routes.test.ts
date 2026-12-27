@@ -41,6 +41,9 @@ describe("allow-list /api/empresa", () => {
     [PUT, "PUT", `users/${UUID}/role`],
     [POST, "POST", `users/${UUID}/deactivation`],
     [DELETE, "DELETE", `users/${UUID}/deactivation`],
+    [GET, "GET", "materials"],
+    [PUT, "PUT", `materials/${UUID}/price`],
+    [DELETE, "DELETE", `materials/${UUID}/price`],
   ])("permite %#: %s %s", async (handler, method, path) => {
     const res = await call(handler, method, path);
     expect(res.status).toBe(200);
@@ -62,6 +65,17 @@ describe("allow-list /api/empresa", () => {
     [GET, "GET", "platform/companies"],
     [GET, "GET", "logout"],
     [POST, "POST", "weight-requests"],
+    [POST, "POST", "materials"],
+    [PUT, "PUT", "materials"],
+    [GET, "GET", `materials/${UUID}/price`],
+    [POST, "POST", `materials/${UUID}/price`],
+    [PUT, "PUT", `materials/${UUID}`],
+    [PUT, "PUT", "materials/not-a-uuid/price"],
+    [PUT, "PUT", `materials/${UUID}/price/extra`],
+    [DELETE, "DELETE", `materials/${UUID}x/price`],
+    [PUT, "PUT", "materials/%2e%2e/price"],
+    [GET, "GET", "platform/materials"],
+    [GET, "GET", "material-prices"],
   ])("responde 404 e não chama a API %#: %s %s", async (handler, method, path) => {
     const res = await call(handler, method, path);
     expect(res.status).toBe(404);
