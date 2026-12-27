@@ -24,7 +24,7 @@ Tipografia: IBM Plex Sans no texto; IBM Plex Mono em CNPJ e cotas. Título de p�
 - `Button`: `primary` (uma por tela), `secondary`, `ghost`, `danger` (confirmação), `danger-ghost` (ação destrutiva em lista). Tamanhos `sm`, `md`, `lg`.
 - `Field` para Formik; `controlClasses` para inputs e selects avulsos.
 - `PageHeader`, `Card`, `CardHeader`, `Badge`.
-- `EmptyState`, `ErrorState`, `Loading`, `FormAlert`, `SuccessAlert`, `Modal`.
+- `EmptyState`, `ErrorState`, `Loading`, `FormAlert`, `SuccessAlert`, `WarningAlert`, `Modal`.
 
 Navegação e telas de entrada: `components/shell` (`NavShell`, `AuthLayout`).
 
