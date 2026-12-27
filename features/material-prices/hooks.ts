@@ -3,12 +3,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api/client";
 import type { CompanyMaterialPrice } from "@/lib/api/types";
+import { replaceByUuid } from "@/lib/collections";
 import { qk } from "@/lib/query/keys";
-import { replaceMaterialPrice } from "./logic";
 
-export function useMaterialPrices() {
+/** `enabled: false` keeps the request from being sent, for who may not view prices. */
+export function useMaterialPrices({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: qk.materialPrices,
+    enabled,
     queryFn: ({ signal }) => apiFetch<CompanyMaterialPrice[]>("/empresa/materials", { signal }),
   });
 }
@@ -19,7 +21,7 @@ function usePriceMutation<V>(call: (variables: V) => Promise<CompanyMaterialPric
     mutationFn: call,
     onSuccess: (updated) => {
       client.setQueryData<CompanyMaterialPrice[]>(qk.materialPrices, (old) =>
-        old ? replaceMaterialPrice(old, updated) : old,
+        old ? replaceByUuid(old, updated) : old,
       );
     },
     onSettled: () => client.invalidateQueries({ queryKey: qk.materialPrices }),

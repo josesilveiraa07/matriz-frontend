@@ -3,8 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api/client";
 import type { Material } from "@/lib/api/types";
+import { replaceByUuid } from "@/lib/collections";
 import { qk } from "@/lib/query/keys";
-import { replaceMaterial, sortMaterials, type MaterialCreatePayload, type MaterialEditPayload } from "./logic";
+import { sortMaterials, type MaterialCreatePayload, type MaterialEditPayload } from "./logic";
 
 export function useMaterials() {
   return useQuery({
@@ -35,20 +36,20 @@ export function useUpdateMaterial() {
   return useMaterialMutation(
     (input: { uuid: string; payload: MaterialEditPayload }) =>
       apiFetch<Material>(`/platform/materials/${input.uuid}`, { method: "PUT", body: input.payload }),
-    (old, updated) => sortMaterials(replaceMaterial(old, updated)),
+    (old, updated) => sortMaterials(replaceByUuid(old, updated)),
   );
 }
 
 export function useDeactivateMaterial() {
   return useMaterialMutation(
     (uuid: string) => apiFetch<Material>(`/platform/materials/${uuid}/deactivation`, { method: "POST" }),
-    replaceMaterial,
+    replaceByUuid,
   );
 }
 
 export function useReactivateMaterial() {
   return useMaterialMutation(
     (uuid: string) => apiFetch<Material>(`/platform/materials/${uuid}/reactivation`, { method: "POST" }),
-    replaceMaterial,
+    replaceByUuid,
   );
 }

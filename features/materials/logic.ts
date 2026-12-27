@@ -2,7 +2,7 @@ import * as Yup from "yup";
 import { ApiError, fieldErrors } from "@/lib/api/errors";
 import type { Material } from "@/lib/api/types";
 
-/** Mesmos limites da API (`CreateMaterialRequest`): a coluna guarda até 2 casas decimais. */
+/** Same limits as the API (`CreateMaterialRequest`): the column stores up to 2 decimal places. */
 export const MAX_DENSITY_KG_M3 = 100000;
 const MAX_KEY_LENGTH = 50;
 const KEY_PATTERN = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
@@ -29,8 +29,8 @@ export type MaterialDialog =
   | { kind: "deactivate"; material: Material };
 
 /**
- * Lê a densidade como o usuário digita em português: "7850", "7.850", "7850,5" ou "7.850,25".
- * Devolve `null` quando não for um número maior que zero, com até 2 casas, dentro do limite.
+ * Reads the density as the user types it in Portuguese: "7850", "7.850", "7850,5" or "7.850,25".
+ * Returns `null` unless it is a number greater than zero, with up to 2 decimal places, within the limit.
  */
 export function parseDensity(text: string): number | null {
   const raw = text.trim();
@@ -56,7 +56,7 @@ export function parseDensity(text: string): number | null {
 
 const densityFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 
-/** "7.850" ou "8.500,5": o mesmo formato que `parseDensity` lê de volta. */
+/** "7.850" or "8.500,5": the same format `parseDensity` reads back. */
 export function formatDensity(value: number): string {
   return densityFormat.format(value);
 }
@@ -80,14 +80,17 @@ export const materialCreateSchema = Yup.object({
   density: densityField,
 });
 
-/** A chave não é editável: ela não entra no formulário de edição. */
+/** The key cannot be edited: it is not part of the edit form. */
 export const materialEditSchema = Yup.object({
   name: nameField,
   density: densityField,
 });
 
+/** Throws when the density is invalid: the form schema rejects it first, so an invalid density never reaches the API. */
 export function toEditPayload(values: MaterialEditValues): MaterialEditPayload {
-  return { name: values.name.trim(), density_kg_m3: parseDensity(values.density) ?? 0 };
+  const density = parseDensity(values.density);
+  if (density === null) throw new Error("Invalid density");
+  return { name: values.name.trim(), density_kg_m3: density };
 }
 
 export function toCreatePayload(values: MaterialFormValues): MaterialCreatePayload {
@@ -98,16 +101,12 @@ export function sortMaterials(list: readonly Material[]): Material[] {
   return [...list].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 }
 
-export function replaceMaterial(list: readonly Material[], updated: Material): Material[] {
-  return list.map((m) => (m.uuid === updated.uuid ? updated : m));
-}
-
 export function countByState(list: readonly Material[]): { active: number; deactivated: number } {
   const active = list.filter((m) => m.active).length;
   return { active, deactivated: list.length - active };
 }
 
-/** Texto da confirmação: Material não é excluído, só desativado. */
+/** Confirmation text: a Material is never deleted, only deactivated. */
 export function deactivationWarning(material: Material): string {
   return `${material.name} deixa de ser oferecido para novos cálculos. O histórico é mantido, e você pode reativar o material depois.`;
 }
@@ -143,7 +142,7 @@ const FIELD_MESSAGES: Record<string, Record<string, string>> = {
 
 const FORM_FIELDS: Record<string, string> = { density_kg_m3: "density" };
 
-/** Erros de validação da API por campo do formulário (`density_kg_m3` vira `density`). */
+/** API validation errors by form field (`density_kg_m3` becomes `density`). */
 export function materialFieldErrors(error: unknown): Record<string, string> {
   if (!(error instanceof ApiError)) return {};
   const generic = fieldErrors(error);

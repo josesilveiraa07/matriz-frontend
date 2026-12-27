@@ -14,9 +14,10 @@ import { EmptyState, ErrorState } from "@/components/ui/states";
 import { useCurrentUser } from "@/features/company-auth/hooks";
 import { ApiError, messageForError } from "@/lib/api/errors";
 import type { CompanyMaterialPrice } from "@/lib/api/types";
+import { PRICE_VIEW_ROLES } from "@/lib/auth/roles";
 import { useMaterialPrices, useRemoveMaterialPrice } from "./hooks";
 import { MaterialPriceForm } from "./material-price-form";
-import { PRICE_VIEW_ROLES, canEditPrices, describePriceFailure, formatPricePerKg } from "./logic";
+import { canEditPrices, describePriceFailure, formatPricePerKg } from "./logic";
 
 export function MaterialPricesView() {
   return (

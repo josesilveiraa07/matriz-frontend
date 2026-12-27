@@ -42,8 +42,10 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 | Login | `/login` (inalterado) | `/entrar?next=/caminho` |
 | Cookie httpOnly | `matriz_session` | `matriz_company_session` |
 | Proxy (BFF) | `/api/auth/*`, `/api/platform/*` | `/api/empresa/login`, `/api/empresa/logout`, `/api/empresa/*` (allowlist → Laravel `/api/v1/*`) |
-| Páginas | `/`, `/empresas` | `/painel` (+ `/orcamentos`, `/usuarios`, `/configuracoes`, `/lancamentos` quando existirem) |
+| Páginas | `/`, `/empresas`, `/materiais` (Materiais globais: cadastro, edição, desativação e reativação) | `/painel`, `/precos-materiais` (Preço do material da Empresa; Administrador da empresa e Orçamentista veem, só o Administrador altera) (+ `/orcamentos`, `/usuarios`, `/configuracoes`, `/lancamentos` quando existirem) |
 
+- Rotas BFF de Material (allowlist): `/api/platform/materials` (GET, POST, `PUT /:uuid`, `POST /:uuid/deactivation`, `POST /:uuid/reactivation`), sem DELETE: Material só é desativado.
+- Rotas BFF de Preço do material: `/api/empresa/materials` (GET, lista com preço ou `null`) e `/api/empresa/materials/:uuid/price` (PUT define, DELETE remove).
 - Sessões separadas: cada área só aceita o próprio cookie (`proxy.ts`). O token nunca chega ao JS.
 - 401 → o cookie é apagado pelo BFF e o cliente vai para `/entrar?next=<página atual>`; após o login volta para `next` (apenas caminho interno, ver `lib/auth/redirect.ts`).
 - Usuário atual: `useCurrentUser()` (`features/company-auth/hooks.ts`, `GET /api/v1/me`). Menu por perfil: `lib/auth/roles.ts` (`MENU`, `available`). Guarda de UI: `<RequireRole roles={[...]}>`.
